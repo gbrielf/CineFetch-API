@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cliente do Gateway de Filmes</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        #info-filme { border: 1px solid #ccc; padding: 15px; border-radius: 8px; }
+        button { margin-top: 10px; padding: 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Painel de Filmes</h1>
+    
+    <div id="info-filme">Carregando informações...</div>
+    
+    <div id="botoes-dinamicos"></div>
+
+    <script>
+        // Executa quando a página terminar de carregar
+        document.addEventListener('DOMContentLoaded', () => {
+            const infoFilmeDiv = document.getElementById('info-filme');
+            const botoesDiv = document.getElementById('botoes-dinamicos');
+            
+            // O URL do nosso servidor FastAPI (Gateway)
+            const gatewayUrl = 'http://127.0.0.1:8000/filmes/1';
+
+            // 1. FAZENDO O FETCH (A BUSCA)
+            fetch(gatewayUrl)
+                .then(response => response.json()) // Converte a resposta para JSON
+                .then(data => {
+                    // 2. EXIBINDO OS DADOS BÁSICOS
+                    console.log("Dados recebidos:", data); // Veja o console do navegador
+                    
+                    infoFilmeDiv.innerHTML = `
+                        <h2>${data.titulo} (${data.ano})</h2>
+                        <p><strong>Diretor:</strong> ${data.diretor}</p>
+                        <p><strong>Avaliação:</strong> ${data.avaliacao} ★</p>
+                    `;
+
+                    // 3. LENDO O HATEOAS PARA CRIAR BOTÕES
+                    // Esta é a parte mais legal do HATEOAS!
+                    
+                    // Verificamos se o link "elenco" existe na resposta
+                    if (data._links && data._links.elenco) {
+                        const btnElenco = document.createElement('button');
+                        btnElenco.innerText = 'Ver Elenco';
+                        
+                        // O clique do botão vai fazer um NOVO fetch
+                        btnElenco.onclick = () => {
+                            // Usamos o link que a API nos deu!
+                            const urlElenco = `http://127.0.0.1:8000${data._links.elenco.href}`;
+                            
+                            fetch(urlElenco)
+                                .then(res => res.json())
+                                .then(elencoData => {
+                                    alert(`Elenco: ${elencoData.elenco.join(', ')}`);
+                                })
+                                .catch(err => alert('Erro ao buscar elenco.'));
+                        };
+                        
+                        botoesDiv.appendChild(btnElenco);
+                    }
+                    
+                    // (Faça o mesmo para o link "avaliar", etc.)
+
+                })
+                .catch(error => {
+                    infoFilmeDiv.innerHTML = '<strong>Erro ao carregar dados. O servidor FastAPI está rodando?</strong>';
+                    console.error('Erro no fetch:', error);
+                });
+        });
+    </script>
+</body>
+</html>

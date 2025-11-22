@@ -1,0 +1,19 @@
+# Dependências principais - Versões testadas e funcionais
+fastapi>=0.121.2
+uvicorn[standard]>=0.38.0
+httpx>=0.28.1
+pydantic>=2.12.4
+python-dotenv>=1.2.1
+
+# Dependências de suporte
+starlette>=0.49.3
+anyio>=4.11.0
+typing-extensions>=4.15.0
+
+# Para desenvolvimento e testes
+pytest>=7.4.3
+pytest-asyncio>=0.21.1
+
+# Instalação recomendada:
+# pip install --upgrade pip
+# pip install -r requirements.txt
